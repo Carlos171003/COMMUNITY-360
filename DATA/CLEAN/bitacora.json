@@ -1,0 +1,81 @@
+[
+  {
+    "etapa": "usuarios",
+    "archivo": "comunidad_virtual_usuarios.csv",
+    "recibidos": 1068,
+    "aceptados": 1068,
+    "transformados": 1068,
+    "rechazados": 0,
+    "detalle": {
+      "antes": {
+        "filas": 1068,
+        "duplicados_id": 0,
+        "duplicados_exactos": 0,
+        "nulos": {
+          "latitud": 275,
+          "longitud": 275
+        }
+      },
+      "despues": {
+        "filas": 1068,
+        "duplicados_id": 0,
+        "duplicados_exactos": 0,
+        "nulos": {
+          "pais": 171,
+          "estado": 171,
+          "ciudad": 171,
+          "latitud": 275,
+          "longitud": 275,
+          "zona_horaria": 171,
+          "reacciones_30d": 1
+        }
+      },
+      "valores_invalidos_a_nulo": {
+        "mensajes_30d": 0,
+        "reacciones_30d": 1,
+        "eventos_asistidos": 0,
+        "comisiones_compradas": 0
+      },
+      "anonimizados_sin_consentimiento": 171,
+      "fechas_estandarizadas": "DD/MM/AAAA -> ISO 8601"
+    }
+  },
+  {
+    "etapa": "interacciones",
+    "archivo": "comunidad_virtual_1000_interacciones.csv",
+    "recibidos": 1000,
+    "aceptados": 207,
+    "transformados": 207,
+    "rechazados": 793,
+    "detalle": {
+      "antes": {
+        "filas": 1000,
+        "duplicados_id": 0,
+        "duplicados_exactos": 0,
+        "nulos": {
+          "texto": 144,
+          "pais": 173,
+          "estado": 173,
+          "ciudad": 173,
+          "etiquetas": 231
+        }
+      },
+      "despues": {
+        "filas": 207,
+        "duplicados_id": 0,
+        "duplicados_exactos": 0,
+        "nulos": {
+          "texto": 33,
+          "pais": 26,
+          "estado": 26,
+          "ciudad": 26,
+          "etiquetas": 49
+        }
+      },
+      "motivos_cuarentena": {
+        "usuario_inexistente": 793
+      },
+      "anonimizadas_sin_consentimiento": 26
+    }
+  }
+]
