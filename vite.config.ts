@@ -37,9 +37,15 @@ export default defineConfig({
 
   plugins: [
     tanstackStart({
+      router: {
+        entry: "router",
+        routesDirectory: "ROUTES",
+        generatedRouteTree: "routeTree.gen.ts",
+      },
       server: { entry: "server" },
     }),
     react(),
     tailwindcss(),
   ],
 });
+
