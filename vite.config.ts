@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 
-const src = fileURLToPath(new URL("./SRC", import.meta.url));
+const src = fileURLToPath(new URL("./src", import.meta.url));
 
 export default defineConfig({
   server: {
