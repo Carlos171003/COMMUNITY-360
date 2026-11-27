@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import { nitro } from "nitro/vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
@@ -11,7 +12,6 @@ export default defineConfig({
     port: 9090,
     host: "0.0.0.0",
     strictPort: true,
-    // Polling keeps HMR reliable when Windows/editor filesystem events are delayed or missed.
     watch: {
       usePolling: true,
       interval: 300,
@@ -22,8 +22,6 @@ export default defineConfig({
   },
 
   resolve: {
-    // The source folders are intentionally uppercase on disk. Explicit aliases
-    // keep Vite's dev resolver aligned with the Windows filesystem casing.
     alias: [
       { find: "@/components/ui", replacement: `${src}/COMPONENTS/UI` },
       { find: "@/components/dash", replacement: `${src}/COMPONENTS/DASH` },
@@ -44,8 +42,8 @@ export default defineConfig({
       },
       server: { entry: "server" },
     }),
+    nitro(),
     react(),
     tailwindcss(),
   ],
 });
-

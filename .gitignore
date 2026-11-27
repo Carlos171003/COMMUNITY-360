@@ -6,3 +6,7 @@ env
 .neon
 
 dist/
+
+# Archivos generados por Nitro y Vercel
+.output/
+.vercel/
