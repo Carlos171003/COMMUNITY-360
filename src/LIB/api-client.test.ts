@@ -5,9 +5,9 @@ const { refreshAccessToken, signOut } = vi.hoisted(() => ({
   signOut: vi.fn(),
 }));
 
-vi.mock("./neon-auth", () => ({ refreshAccessToken, signOut }));
+vi.mock("@/lib/neon-auth", () => ({ refreshAccessToken, signOut }));
 
-import { getAnalytics } from "./api-client";
+import { getAnalytics } from "@/lib/api-client";
 
 describe("API bearer authentication", () => {
   beforeEach(() => {
@@ -47,5 +47,29 @@ describe("API bearer authentication", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get("Authorization")).toBe("Bearer expired-token");
     expect(new Headers(fetchMock.mock.calls[1]?.[1]?.headers).get("Authorization")).toBe("Bearer renewed-token");
+  });
+
+  it("does not send the protected request when Neon Auth cannot provide a JWT", async () => {
+    refreshAccessToken.mockRejectedValue(new Error("No active Neon session"));
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getAnalytics()).rejects.toThrow("No se pudo obtener una sesión válida de Neon Auth");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("stops after one retry and keeps the cached session when the API still rejects it", async () => {
+    window.sessionStorage.setItem("community360.session", JSON.stringify({ accessToken: "rejected-token" }));
+    refreshAccessToken.mockResolvedValue("renewed-token");
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ error: "invalid token" }, { status: 401 }))
+      .mockResolvedValueOnce(Response.json({ error: "invalid token" }, { status: 401 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getAnalytics()).rejects.toThrow("invalid token");
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(refreshAccessToken).toHaveBeenCalledOnce();
+    expect(window.sessionStorage.getItem("community360.session")).not.toBeNull();
   });
 });

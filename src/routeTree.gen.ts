@@ -12,11 +12,13 @@ import { Route as rootRouteImport } from './ROUTES/__root'
 import { Route as IndexRouteImport } from './ROUTES/index'
 import { Route as AUTHENTICATEDRouteRouteImport } from './ROUTES/_AUTHENTICATED/route'
 import { Route as AuthRouteImport } from './ROUTES/auth'
+import { Route as AuthDiagnosticRouteImport } from './ROUTES/auth-diagnostic'
 import { Route as DocsRouteImport } from './ROUTES/docs'
 import { Route as ForgotRouteImport } from './ROUTES/forgot'
 import { Route as RegisterRouteImport } from './ROUTES/register'
 import { Route as APIDatabaseTestRouteImport } from './ROUTES/API/database-test'
 import { Route as AUTHENTICATEDDashboardRouteImport } from './ROUTES/_AUTHENTICATED/dashboard'
+import { Route as APIDEVAuthDiagnosticRouteImport } from './ROUTES/API/DEV/auth-diagnostic'
 import { Route as APIPUBLICAnaliticaRouteImport } from './ROUTES/API/PUBLIC/analitica'
 import { Route as AUTHENTICATEDDashboardIndexRouteImport } from './ROUTES/_AUTHENTICATED/dashboard/index'
 import { Route as AUTHENTICATEDDashboardCalidadRouteImport } from './ROUTES/_AUTHENTICATED/dashboard/calidad'
@@ -43,6 +45,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthDiagnosticRoute = AuthDiagnosticRouteImport.update({
+  id: '/auth-diagnostic',
+  path: '/auth-diagnostic',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsRoute = DocsRouteImport.update({
   id: '/docs',
   path: '/docs',
@@ -67,6 +74,11 @@ const AUTHENTICATEDDashboardRoute = AUTHENTICATEDDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AUTHENTICATEDRouteRoute,
+} as any)
+const APIDEVAuthDiagnosticRoute = APIDEVAuthDiagnosticRouteImport.update({
+  id: '/API/DEV/auth-diagnostic',
+  path: '/API/DEV/auth-diagnostic',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const APIPUBLICAnaliticaRoute = APIPUBLICAnaliticaRouteImport.update({
   id: '/API/PUBLIC/analitica',
@@ -136,11 +148,13 @@ const APIPUBLICINTERACCIONESIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/auth-diagnostic': typeof AuthDiagnosticRoute
   '/docs': typeof DocsRoute
   '/forgot': typeof ForgotRoute
   '/register': typeof RegisterRoute
   '/API/database-test': typeof APIDatabaseTestRoute
   '/dashboard': typeof AUTHENTICATEDDashboardRouteWithChildren
+  '/API/DEV/auth-diagnostic': typeof APIDEVAuthDiagnosticRoute
   '/API/PUBLIC/analitica': typeof APIPUBLICAnaliticaRoute
   '/dashboard/calidad': typeof AUTHENTICATEDDashboardCalidadRoute
   '/dashboard/interacciones': typeof AUTHENTICATEDDashboardInteraccionesRoute
@@ -156,10 +170,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/auth-diagnostic': typeof AuthDiagnosticRoute
   '/docs': typeof DocsRoute
   '/forgot': typeof ForgotRoute
   '/register': typeof RegisterRoute
   '/API/database-test': typeof APIDatabaseTestRoute
+  '/API/DEV/auth-diagnostic': typeof APIDEVAuthDiagnosticRoute
   '/API/PUBLIC/analitica': typeof APIPUBLICAnaliticaRoute
   '/dashboard/calidad': typeof AUTHENTICATEDDashboardCalidadRoute
   '/dashboard/interacciones': typeof AUTHENTICATEDDashboardInteraccionesRoute
@@ -177,11 +193,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_AUTHENTICATED': typeof AUTHENTICATEDRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/auth-diagnostic': typeof AuthDiagnosticRoute
   '/docs': typeof DocsRoute
   '/forgot': typeof ForgotRoute
   '/register': typeof RegisterRoute
   '/API/database-test': typeof APIDatabaseTestRoute
   '/_AUTHENTICATED/dashboard': typeof AUTHENTICATEDDashboardRouteWithChildren
+  '/API/DEV/auth-diagnostic': typeof APIDEVAuthDiagnosticRoute
   '/API/PUBLIC/analitica': typeof APIPUBLICAnaliticaRoute
   '/_AUTHENTICATED/dashboard/calidad': typeof AUTHENTICATEDDashboardCalidadRoute
   '/_AUTHENTICATED/dashboard/interacciones': typeof AUTHENTICATEDDashboardInteraccionesRoute
@@ -199,11 +217,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/auth-diagnostic'
     | '/docs'
     | '/forgot'
     | '/register'
     | '/API/database-test'
     | '/dashboard'
+    | '/API/DEV/auth-diagnostic'
     | '/API/PUBLIC/analitica'
     | '/dashboard/calidad'
     | '/dashboard/interacciones'
@@ -219,10 +239,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/auth-diagnostic'
     | '/docs'
     | '/forgot'
     | '/register'
     | '/API/database-test'
+    | '/API/DEV/auth-diagnostic'
     | '/API/PUBLIC/analitica'
     | '/dashboard/calidad'
     | '/dashboard/interacciones'
@@ -239,11 +261,13 @@ export interface FileRouteTypes {
     | '/'
     | '/_AUTHENTICATED'
     | '/auth'
+    | '/auth-diagnostic'
     | '/docs'
     | '/forgot'
     | '/register'
     | '/API/database-test'
     | '/_AUTHENTICATED/dashboard'
+    | '/API/DEV/auth-diagnostic'
     | '/API/PUBLIC/analitica'
     | '/_AUTHENTICATED/dashboard/calidad'
     | '/_AUTHENTICATED/dashboard/interacciones'
@@ -261,10 +285,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AUTHENTICATEDRouteRoute: typeof AUTHENTICATEDRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  AuthDiagnosticRoute: typeof AuthDiagnosticRoute
   DocsRoute: typeof DocsRoute
   ForgotRoute: typeof ForgotRoute
   RegisterRoute: typeof RegisterRoute
   APIDatabaseTestRoute: typeof APIDatabaseTestRoute
+  APIDEVAuthDiagnosticRoute: typeof APIDEVAuthDiagnosticRoute
   APIPUBLICAnaliticaRoute: typeof APIPUBLICAnaliticaRoute
   APIPUBLICETLCargarRoute: typeof APIPUBLICETLCargarRoute
   APIPUBLICINTERACCIONESIdRoute: typeof APIPUBLICINTERACCIONESIdRoute
@@ -292,6 +318,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth-diagnostic': {
+      id: '/auth-diagnostic'
+      path: '/auth-diagnostic'
+      fullPath: '/auth-diagnostic'
+      preLoaderRoute: typeof AuthDiagnosticRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs': {
@@ -328,6 +361,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard'
       preLoaderRoute: typeof AUTHENTICATEDDashboardRouteImport
       parentRoute: typeof AUTHENTICATEDRouteRoute
+    }
+    '/API/DEV/auth-diagnostic': {
+      id: '/API/DEV/auth-diagnostic'
+      path: '/API/DEV/auth-diagnostic'
+      fullPath: '/API/DEV/auth-diagnostic'
+      preLoaderRoute: typeof APIDEVAuthDiagnosticRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/API/PUBLIC/analitica': {
       id: '/API/PUBLIC/analitica'
@@ -453,10 +493,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AUTHENTICATEDRouteRoute: AUTHENTICATEDRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  AuthDiagnosticRoute: AuthDiagnosticRoute,
   DocsRoute: DocsRoute,
   ForgotRoute: ForgotRoute,
   RegisterRoute: RegisterRoute,
   APIDatabaseTestRoute: APIDatabaseTestRoute,
+  APIDEVAuthDiagnosticRoute: APIDEVAuthDiagnosticRoute,
   APIPUBLICAnaliticaRoute: APIPUBLICAnaliticaRoute,
   APIPUBLICETLCargarRoute: APIPUBLICETLCargarRoute,
   APIPUBLICINTERACCIONESIdRoute: APIPUBLICINTERACCIONESIdRoute,

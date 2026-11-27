@@ -2,13 +2,17 @@ import { createAuthClient } from "@neon/auth";
 import { BetterAuthReactAdapter } from "@neon/auth/react/adapters";
 
 const SESSION_KEY = "community360.session";
-const neonAuthUrl = import.meta.env.VITE_NEON_AUTH_URL;
+const neonAuthUrl = import.meta.env["VITE_NEON_AUTH_URL"];
 
 // Neon Auth is hosted by Neon. This URL is public, unlike DATABASE_URL.
 // The fallback keeps Vite able to load the login page and gives a clear error on submit.
 export const authClient = createAuthClient(
   neonAuthUrl ?? "http://localhost:9999",
-  { adapter: BetterAuthReactAdapter() }
+  {
+    adapter: BetterAuthReactAdapter({
+      fetchOptions: { credentials: "include" },
+    }),
+  }
 );
 
 function requireConfiguredAuth() {
@@ -25,15 +29,16 @@ function authErrorMessage(error: unknown, fallback: string) {
 }
 
 async function saveAccessToken(email: string) {
-  const { data, error } = await authClient.token();
-  if (error || !data?.token) {
+  const { data, error } = await authClient.getSession();
+  const token = data?.session?.token;
+  if (error || !token) {
     throw new Error(authErrorMessage(error, "No fue posible crear la sesión."));
   }
   window.sessionStorage.setItem(
     SESSION_KEY,
-    JSON.stringify({ accessToken: data.token, email }),
+    JSON.stringify({ accessToken: token, email }),
   );
-  return data.token;
+  return token;
 }
 
 // Neon Auth owns the refreshable session. Re-read its JWT when the local API

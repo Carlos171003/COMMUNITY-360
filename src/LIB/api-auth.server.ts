@@ -14,7 +14,7 @@ export const preflight = () => new Response(null, { status: 204, headers: CORS }
 
 let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
 function neonJwks() {
-  const jwksUrl = process.env.NEON_AUTH_JWKS_URL;
+  const jwksUrl = process.env["NEON_AUTH_JWKS_URL"];
   if (!jwksUrl) throw new Error("Falta NEON_AUTH_JWKS_URL para validar sesiones de Neon Auth.");
   jwks ??= createRemoteJWKSet(new URL(jwksUrl));
   return jwks;
@@ -26,12 +26,17 @@ export async function requireUser(request: Request) {
   if (!token) return { error: json({ error: "No autorizado: falta el token Bearer" }, 401) } as const;
 
   try {
-    const issuer = process.env.NEON_AUTH_ISSUER;
-    const { payload } = await jwtVerify(token, neonJwks(), issuer ? { issuer } : {});
+    const authBaseUrl = process.env["NEON_AUTH_BASE_URL"];
+    if (!authBaseUrl) throw new Error("Falta NEON_AUTH_BASE_URL para validar sesiones de Neon Auth.");
+    const expectedOrigin = new URL(authBaseUrl).origin;
+    const { payload } = await jwtVerify(token, neonJwks(), {
+      algorithms: ["EdDSA"],
+      issuer: expectedOrigin,
+    });
     if (typeof payload.sub !== "string" || !payload.sub) {
       return { error: json({ error: "Token inválido: falta el usuario" }, 401) } as const;
     }
-    return { user: { id: payload.sub, email: typeof payload.email === "string" ? payload.email : undefined }, payload } as const;
+    return { user: { id: payload.sub, email: typeof payload["email"] === "string" ? payload["email"] : undefined }, payload } as const;
   } catch {
     return { error: json({ error: "Token de Neon Auth inválido o expirado" }, 401) } as const;
   }

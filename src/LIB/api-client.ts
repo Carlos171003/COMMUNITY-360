@@ -21,7 +21,13 @@ export function getSession(): Session | null {
   if (typeof window === "undefined") return null;
   try {
     const value = window.sessionStorage.getItem(SESSION_KEY);
-    return value ? (JSON.parse(value) as Session) : null;
+    const session = value ? (JSON.parse(value) as Partial<Session>) : null;
+    return typeof session?.accessToken === "string" && session.accessToken.length > 0
+      ? {
+          accessToken: session.accessToken,
+          ...(typeof session.email === "string" ? { email: session.email } : {}),
+        }
+      : null;
   } catch {
     return null;
   }
@@ -41,25 +47,30 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     return fetch(`${apiBase}${path}`, { ...init, headers });
   };
 
-  let session = getSession();
-  if (!session?.accessToken) {
+  const getRequiredToken = async () => {
+    const cachedToken = getSession()?.accessToken;
+    if (cachedToken) return cachedToken;
     try {
-      await refreshAccessToken();
-      session = getSession();
-    } catch {
-      // Let the authenticated API return its usual 401 when no Neon session exists.
+      const token = await refreshAccessToken();
+      if (typeof token === "string" && token.length > 0) return token;
+    } catch (error) {
+      throw new Error("No se pudo obtener una sesión válida de Neon Auth. Inicia sesión nuevamente.", { cause: error });
     }
-  }
-  let response = await send(session?.accessToken);
+    throw new Error("No se pudo obtener una sesión válida de Neon Auth. Inicia sesión nuevamente.");
+  };
+
+  let token = await getRequiredToken();
+  let response = await send(token);
   if (response.status === 401) {
     try {
-      response = await send(await refreshAccessToken());
-    } catch {
-      clearSession();
+      token = await refreshAccessToken();
+      if (!token) throw new Error("Neon Auth no devolvió un token.");
+      response = await send(token);
+    } catch (error) {
+      throw new Error("La API rechazó la sesión y no fue posible renovar el token.", { cause: error });
     }
   }
   if (!response.ok) {
-    if (response.status === 401) clearSession();
     const body = await response.json().catch(() => null) as { message?: string; error?: string } | null;
     throw new Error(body?.message ?? body?.error ?? `Error ${response.status}`);
   }
