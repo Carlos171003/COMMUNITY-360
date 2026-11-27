@@ -4,7 +4,7 @@
 
 
 import type { Interaccion, UsuarioResumen } from "./analytics";
-import { signOut } from "./neon-auth";
+import { refreshAccessToken, signOut } from "./neon-auth";
 export { signOut };
 
 const SESSION_KEY = "community360.session";
@@ -32,13 +32,32 @@ export function clearSession() {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const session = getSession();
-  const headers = new Headers(init.headers);
-  headers.set("Accept", "application/json");
-  if (init.body) headers.set("Content-Type", "application/json");
-  if (session?.accessToken) headers.set("Authorization", `Bearer ${session.accessToken}`);
+  const send = (accessToken?: string) => {
+    const headers = new Headers(init.headers);
+    headers.set("Accept", "application/json");
+    if (init.body) headers.set("Content-Type", "application/json");
+    if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+    else headers.delete("Authorization");
+    return fetch(`${apiBase}${path}`, { ...init, headers });
+  };
 
-  const response = await fetch(`${apiBase}${path}`, { ...init, headers });
+  let session = getSession();
+  if (!session?.accessToken) {
+    try {
+      await refreshAccessToken();
+      session = getSession();
+    } catch {
+      // Let the authenticated API return its usual 401 when no Neon session exists.
+    }
+  }
+  let response = await send(session?.accessToken);
+  if (response.status === 401) {
+    try {
+      response = await send(await refreshAccessToken());
+    } catch {
+      clearSession();
+    }
+  }
   if (!response.ok) {
     if (response.status === 401) clearSession();
     const body = await response.json().catch(() => null) as { message?: string; error?: string } | null;

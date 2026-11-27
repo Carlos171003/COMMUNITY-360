@@ -33,6 +33,21 @@ async function saveAccessToken(email: string) {
     SESSION_KEY,
     JSON.stringify({ accessToken: data.token, email }),
   );
+  return data.token;
+}
+
+// Neon Auth owns the refreshable session. Re-read its JWT when the local API
+// cache is missing or the API rejects an expired token. Never log the token.
+export async function refreshAccessToken() {
+  requireConfiguredAuth();
+  let email = "";
+  try {
+    const stored = window.sessionStorage.getItem(SESSION_KEY);
+    email = stored ? (JSON.parse(stored) as { email?: string }).email ?? "" : "";
+  } catch {
+    // The API request will report the normal authorization error if storage is unavailable.
+  }
+  return saveAccessToken(email);
 }
 
 export async function signUp(email: string, password: string, name: string) {
